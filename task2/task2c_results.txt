@@ -1,0 +1,12 @@
+--- EXACT d-RMSD ---
+Exact d-RMSD (1225 pairs): 0.2639 Angstroms
+
+--- APPROXIMATION: SHORTEST DISTANCES ---
+Shortest 500 distances d-RMSD: 0.2521 Angstroms
+Shortest 200 distances d-RMSD: 0.1958 Angstroms
+Shortest 100 distances d-RMSD: 0.1308 Angstroms
+
+--- APPROXIMATION: RANDOM DISTANCES ---
+Random 500 distances d-RMSD:   0.2669 Angstroms
+Random 200 distances d-RMSD:   0.2838 Angstroms
+Random 100 distances d-RMSD:   0.2399 Angstroms

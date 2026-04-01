@@ -1,0 +1,65 @@
+import pandas as pd
+import itertools
+
+# Define columns
+columns = ["query", "subject", "identity", "alignment_length", "mismatches", 
+           "gap_opens", "q_start", "q_end", "s_start", "s_end", "evalue", "bit_score"]
+
+# Load files
+dfs = {
+    "SW": pd.read_csv("ssearch_results.txt", sep="\t", names=columns, comment="#"),
+    "NW": pd.read_csv("ggsearch_results.txt", sep="\t", names=columns, comment="#"),
+    "FASTA": pd.read_csv("fasta_results.txt", sep="\t", names=columns, comment="#"),
+    "BLAST": pd.read_csv("blast_results.txt", sep="\t", names=columns, comment="#")
+}
+
+methods = ["SW", "NW", "FASTA", "BLAST"]
+queries = dfs["SW"]["query"].unique()
+correlation_table = pd.DataFrame(index=methods, columns=methods, dtype=float)
+
+def get_top_5(df, q):
+    return list(df[df["query"] == q]["subject"].head(5))
+
+# Calculate Spearman Correlation
+for m1, m2 in itertools.product(methods, methods):
+    if m1 == m2:
+        correlation_table.loc[m1, m2] = 1.0
+        continue
+        
+    total_corr = 0
+    valid_queries = 0
+    
+    for q in queries:
+        top5_1 = get_top_5(dfs[m1], q)
+        top5_2 = get_top_5(dfs[m2], q)
+        
+        union_items = set(top5_1) | set(top5_2)
+        n = len(union_items)
+        
+        if n <= 1: 
+            if n == 1:
+                total_corr += 1.0
+                valid_queries += 1
+            continue
+            
+        sum_d2 = 0
+        for item in union_items:
+            rank1 = top5_1.index(item) + 1 if item in top5_1 else 6
+            rank2 = top5_2.index(item) + 1 if item in top5_2 else 6
+            sum_d2 += (rank1 - rank2)**2
+            
+        rs = 1 - (6 * sum_d2) / (n * (n**2 - 1))
+        total_corr += rs
+        valid_queries += 1
+        
+    correlation_table.loc[m1, m2] = total_corr / valid_queries if valid_queries > 0 else 0
+
+# Format the final table
+final_table = correlation_table.round(3)
+
+# Output to text file
+with open("correlation_table.txt", "w") as f:
+    f.write("Spearman Correlation (4x4 Table):\n")
+    f.write(final_table.to_string())
+
+print("Successfully saved correlation matrix to correlation_table.txt")

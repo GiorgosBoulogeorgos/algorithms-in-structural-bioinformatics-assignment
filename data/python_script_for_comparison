@@ -1,0 +1,47 @@
+import pandas as pd
+
+# Define the columns for the tabular output (-m 8C / -outfmt 6)
+columns = ["query", "subject", "identity", "alignment_length", "mismatches", 
+           "gap_opens", "q_start", "q_end", "s_start", "s_end", "evalue", "bit_score"]
+
+# Load the results
+sw_df = pd.read_csv("ssearch_results.txt", sep="\t", names=columns, comment="#")
+nw_df = pd.read_csv("ggsearch_results.txt", sep="\t", names=columns, comment="#")
+fasta_df = pd.read_csv("fasta_results.txt", sep="\t", names=columns, comment="#")
+blast_df = pd.read_csv("blast_results.txt", sep="\t", names=columns, comment="#")
+
+# Identify the weak homolog queries (Queries 3, 4, and 5 based on generation order)
+weak_queries = ["query3", "query4", "query5"]
+
+def calculate_missed_percentage(gold_df, test_df, query_list):
+    total_missed = 0
+    total_expected = 0
+    
+    for q in query_list:
+        # Get unique database sequences found by the gold standard method
+        gold_hits = set(gold_df[gold_df["query"] == q]["subject"])
+        # Get unique database sequences found by the test method
+        test_hits = set(test_df[test_df["query"] == q]["subject"])
+        
+        expected = len(gold_hits)
+        # Find hits that were in the gold standard but missed by the test method
+        missed = len(gold_hits - test_hits) 
+        
+        total_expected += expected
+        total_missed += missed
+        
+    if total_expected == 0:
+        return 0
+    return (total_missed / total_expected) * 100
+
+print("--- Failure to Identify Sequences Compared to Smith-Waterman ---")
+print(f"FASTA missed (Weak Homologs): {calculate_missed_percentage(sw_df, fasta_df, weak_queries):.2f}%")
+print(f"BLAST missed (Weak Homologs): {calculate_missed_percentage(sw_df, blast_df, weak_queries):.2f}%")
+print(f"FASTA missed (All Queries):   {calculate_missed_percentage(sw_df, fasta_df, sw_df['query'].unique()):.2f}%")
+print(f"BLAST missed (All Queries):   {calculate_missed_percentage(sw_df, blast_df, sw_df['query'].unique()):.2f}%")
+
+print("\n--- Failure to Identify Sequences Compared to Needleman-Wunsch ---")
+print(f"FASTA missed (Weak Homologs): {calculate_missed_percentage(nw_df, fasta_df, weak_queries):.2f}%")
+print(f"BLAST missed (Weak Homologs): {calculate_missed_percentage(nw_df, blast_df, weak_queries):.2f}%")
+print(f"FASTA missed (All Queries):   {calculate_missed_percentage(nw_df, fasta_df, nw_df['query'].unique()):.2f}%")
+print(f"BLAST missed (All Queries):   {calculate_missed_percentage(nw_df, blast_df, nw_df['query'].unique()):.2f}%")

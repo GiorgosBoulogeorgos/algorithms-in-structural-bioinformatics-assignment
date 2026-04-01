@@ -1,0 +1,2 @@
+Number of all pairwise Ca distances: 1225
+Exact d-RMSD for residues 50-99: 0.2639 Angstroms

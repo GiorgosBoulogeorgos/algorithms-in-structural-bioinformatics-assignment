@@ -1,0 +1,4 @@
+Extracted 50 CA atoms from 6LU7.
+Extracted 50 CA atoms from 2AMD.
+
+Optimal c-RMSD for residues 50-99: 15.4246 Angstroms

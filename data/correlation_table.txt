@@ -1,0 +1,6 @@
+Spearman Correlation (4x4 Table):
+          SW     NW  FASTA  BLAST
+SW     1.000  0.544  0.849  0.355
+NW     0.544  1.000  0.569  0.358
+FASTA  0.849  0.569  1.000  0.383
+BLAST  0.355  0.358  0.383  1.000

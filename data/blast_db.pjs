@@ -1,0 +1,22 @@
+{
+  "version": "1.2",
+  "dbname": "blast_db",
+  "dbtype": "Protein",
+  "db-version": 5,
+  "description": "./db.fasta",
+  "number-of-letters": 20000,
+  "number-of-sequences": 100,
+  "last-updated": "2026-04-01T13:22:00",
+  "number-of-volumes": 1,
+  "bytes-total": 66363,
+  "bytes-to-cache": 20997,
+  "files": [
+    "blast_db.pdb",
+    "blast_db.phr",
+    "blast_db.pin",
+    "blast_db.pot",
+    "blast_db.psq",
+    "blast_db.ptf",
+    "blast_db.pto"
+  ]
+}
